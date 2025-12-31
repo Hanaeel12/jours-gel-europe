@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nombre de jours de gel en Europe</title>
+
+  <style>
+    body{
+      font-family: Arial, sans-serif;
+      background:#f2f2f2;
+      margin:0;
+      padding:0;
+    }
+
+    .card{
+      max-width:1050px;
+      margin:30px auto;
+      background:white;
+      border-radius:18px;
+      box-shadow:0 10px 25px rgba(0,0,0,.12);
+      padding:18px;
+    }
+
+    h1{
+      margin:8px 0 2px;
+      text-align:center;
+      font-size:22px;
+    }
+
+    .sub{
+      margin:0 0 12px;
+      text-align:center;
+      color:#444;
+      font-size:13px;
+    }
+
+    /* zone carte */
+    .mapWrap{
+      position:relative;
+      width:100%;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+    }
+
+    #mapImg{
+      width:860px;
+      max-width:100%;
+      height:auto;
+      display:block;
+      border-radius:10px;
+    }
+
+    /* controls */
+    .controls{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:center;
+      margin-top:14px;
+      flex-wrap:wrap;
+    }
+
+    #yearLabel{
+      min-width:55px;
+      text-align:center;
+      font-weight:600;
+    }
+
+    #playBtn{
+      border:none;
+      border-radius:999px;
+      padding:8px 14px;
+      cursor:pointer;
+      background:#1e5bff;
+      color:white;
+      font-weight:700;
+      box-shadow:0 6px 14px rgba(30,91,255,.25);
+    }
+
+    #playBtn:hover{
+      filter:brightness(0.95);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h1>Nombre de jours de gel en Europe durant les hivers de 1951 à 2024</h1>
+    <p class="sub">Température minimale inférieure à 0 °C</p>
+
+    <div class="mapWrap">
+      <img id="mapImg" src="gel_1951.png" alt="Carte jours de gel">
+    </div>
+
+    <div class="controls">
+      <button id="playBtn">▶ Lecture</button>
+      <span style="font-weight:600;">Hiver :</span>
+
+      <input
+        id="slider"
+        type="range"
+        min="1951"
+        max="2024"
+        value="1951"
+        step="1"
+        style="width:420px;"
+      >
+
+      <span id="yearLabel">1951</span>
+    </div>
+  </div>
+
+  <script>
+    const slider = document.getElementById("slider");
+    const yearLabel = document.getElementById("yearLabel");
+    const mapImg = document.getElementById("mapImg");
+    const playBtn = document.getElementById("playBtn");
+
+    function updateMap(hiver){
+      yearLabel.textContent = hiver;
+      mapImg.src = `gel_${hiver}.png`;
+    }
+
+    slider.addEventListener("input", (e)=>{
+      updateMap(parseInt(e.target.value,10));
+    });
+
+    // Lecture automatique
+    let timer = null;
+    let playing = false;
+    let speedMs = 120; // vitesse (plus petit = plus rapide)
+
+    playBtn.addEventListener("click", ()=>{
+      if(!playing){
+        playing = true;
+        playBtn.textContent = "⏸ Pause";
+        timer = setInterval(()=>{
+          let v = parseInt(slider.value,10);
+          const vmin = parseInt(slider.min,10);
+          const vmax = parseInt(slider.max,10);
+
+          v = (v >= vmax) ? vmin : v + 1;
+          slider.value = v;
+          updateMap(v);
+        }, speedMs);
+      } else {
+        playing = false;
+        playBtn.textContent = "▶ Lecture";
+        clearInterval(timer);
+        timer = null;
+      }
+    });
+
+    // init
+    updateMap(parseInt(slider.value,10));
+  </script>
+</body>
+</html>
